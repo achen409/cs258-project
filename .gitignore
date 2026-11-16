@@ -1,0 +1,57 @@
+# Python environments
+.venv/
+venv*/
+.venv*/
+.venv-rl
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local config
+.env
+.env.*
+
+# Editor settings (PyCharm, VS Code): kept locally, not in the repo
+.idea/
+.vscode/
+
+# Training artifacts: large, belong in Drive backups, not git
+runs/
+checkpoints/
+logs/
+wandb/
+tensorboard/
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.h5
+
+# Celeste game files and mods: copyrighted, never commit or redistribute
+game/
+game-probe/
+Content/
+Mods/
+Saves/
+*.xnb
+*.exe
+*.dll
+*.pdb
+
+# Scratch and measurement output
+scratch/
+*.log
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# C# build output
+mod/**/bin/
+mod/**/obj/
+
+# Private handoff notes
+handoff.md
