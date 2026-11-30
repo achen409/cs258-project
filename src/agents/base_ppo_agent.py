@@ -1,6 +1,7 @@
-# celeste_rl/training/ppo_agent_run.py
+# src/agents/ppo_agent_run.py
 
 from stable_baselines3 import PPO
+from src.utils.ppo_callback import MetricsCallback
 from pathlib import Path
 
 from celeste_rl.bridge import CelesteBridge, DebugRcClient
@@ -20,13 +21,13 @@ bridge = LockstepBridge(http_bridge)
 
 env = CelesteRoomEnv(
     bridge=bridge,
-    reward_config=RewardConfig(version="rew-v1"),
+    reward_config=RewardConfig(version="rew-v2"),
 )
 
 model = PPO(
     CelestePolicy,
     env,
-    policy_kwargs=policy_kwargs(action_bias=-2.2),
+    policy_kwargs=policy_kwargs(),
     n_steps=1024,
     batch_size=256,
     n_epochs=4,
@@ -38,7 +39,7 @@ model = PPO(
     verbose=1,
     tensorboard_log="./logs/simple_ppo/",
 )
-model.learn(total_timesteps=500_000)
+model.learn(total_timesteps=100_000, callback=MetricsCallback(save_freq=10_000))
 
 model.save("checkpoints/simple_ppo")
 env.close()
