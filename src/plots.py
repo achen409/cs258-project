@@ -27,3 +27,5 @@ plt.savefig("plots/episode_length_plot.png")
 plt.grid(alpha=0.3)
 plt.legend()
 plt.show()
+
+# TODO: BC loss

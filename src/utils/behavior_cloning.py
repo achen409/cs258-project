@@ -2,9 +2,11 @@ import numpy as np
 import torch as th
 import torch.nn.functional as F
 
+import csv
+
 OBS_KEYS = ("player", "actions", "history_valid", "grid", "context")
 
-def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3):
+def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", debug=True):
     with np.load(dataset_path) as data:
         observations = {
             key: th.as_tensor(data[f"obs_{key}"], device=model.device)
@@ -19,6 +21,8 @@ def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3):
     optimizer = th.optim.Adam(policy.parameters(), lr=lr)
 
     count = targets.shape[0]
+
+    history = []
 
     for epoch in range(epochs):
         order = th.randperm(count, device=model.device)
@@ -36,7 +40,16 @@ def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3):
             optimizer.step()
             losses.append(loss.item())
 
-        if epoch % 20 == 0:
+        if debug and epoch % 20 == 0:
             print(f"BC epoch {epoch}: loss={np.mean(losses):.5f}")
+
+        # store epoch and losses in csv file
+        history.append((epoch, np.mean(losses)))
+
+    # write losses to csv
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["epoch", "loss"])
+        writer.writerows(history)
 
     policy.set_training_mode(False)
