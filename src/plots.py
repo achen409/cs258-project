@@ -15,7 +15,6 @@ plt.title("PPO Training Performance")
 plt.savefig("plots/rewards_plot.png")
 plt.grid(alpha=0.3)
 plt.legend()
-plt.show()
 
 # episode length
 plt.plot(base_ppo_df["timesteps"], base_ppo_df["mean_episode_length"], label="Baseline PPO")
@@ -26,6 +25,13 @@ plt.title("PPO Episode Length")
 plt.savefig("plots/episode_length_plot.png")
 plt.grid(alpha=0.3)
 plt.legend()
-plt.show()
 
-# TODO: BC loss
+# BC loss
+bc_pretrain_df = pd.read_csv("logs/bc_pretrain(1).csv")
+
+plt.plot(bc_pretrain_df["epoch"], bc_pretrain_df["loss"])
+plt.xlabel("Epochs")
+plt.ylabel("Loss")
+plt.title("Behavior Cloning Loss")
+plt.savefig("plots/bc_loss_plot.png")
+plt.grid(alpha=0.3)

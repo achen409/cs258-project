@@ -41,7 +41,7 @@ model = PPO(
 )
 
 # Stage 1: Behavior cloning
-behavior_clone(model, dataset_path)
+behavior_clone(model, dataset_path, path="logs/bc_pretrain(1).csv")
 model.save("checkpoints/bc_pretrained")
 
 # Stage 2: PPO fine-tuning
