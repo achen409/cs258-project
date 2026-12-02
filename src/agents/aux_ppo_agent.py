@@ -5,15 +5,9 @@ import torch
 import torch.nn.functional as F
 
 from stable_baselines3 import PPO
-from src.utils.ppo_callback import MetricsCallback
 from src.utils.behavior_cloning import behavior_clone
+from src.agents.base_ppo_agent import create_env, run_ppo
 from pathlib import Path
-
-from celeste_rl.bridge import CelesteBridge, DebugRcClient
-from celeste_rl.lockstep import LockstepBridge
-from celeste_rl.env import CelesteRoomEnv
-from celeste_rl.reward import RewardConfig
-from celeste_rl.training.policy import CelestePolicy, policy_kwargs
 
 OBS_KEYS = ("player", "actions", "history_valid", "grid", "context")
 
@@ -60,48 +54,16 @@ class AuxPPO(PPO):
         self.policy.set_training_mode(False)
         self.logger.record("train/aux_bc_loss", np.mean(losses))
 
-
 # ============================ running the agent ========================================
-# model init
-http_bridge = CelesteBridge(
-    tas_path=Path("data/tas/training.tas"),
-    client=DebugRcClient(port=32270),
-)
-bridge = LockstepBridge(http_bridge)
-env = CelesteRoomEnv(
-    bridge=bridge,
-    reward_config=RewardConfig(version="rew-v2"),
-)
+# stage 0: model and env init
+model, env = create_env(AuxPPO, model_name="aux_ppo")
 
-model = AuxPPO(
-    CelestePolicy,
-    env,
-    policy_kwargs=policy_kwargs(),
-    n_steps=1024,
-    batch_size=256,
-    n_epochs=4,
-    learning_rate=3e-4,
-    gamma=1.0,
-    gae_lambda=0.95,
-    clip_range=0.2,
-    ent_coef=0.01,
-    verbose=1,
-    tensorboard_log="./logs/aux_ppo/",
-)
-
-# load demos
+# stage 1: load demos + BC pretrain
 dataset_path = Path("runs/route-fit/20261201-233110/dataset.npz")
 model.load_demonstrations(dataset_path, bc_coef=0.05, updates=4)
 
-# BC pretrain
 behavior_clone(model, dataset_path, path="logs/bc_pretrain(2).csv", record=True)
 model.save("checkpoints/bc_pretrained(2)")
 
-# PPO finetune w/ auxiliary BC updates
-model.learn(
-    total_timesteps=100_000,
-    callback=MetricsCallback(save_freq=10_000, csv_path="logs/aux_ppo_metrics.csv"),
-)
-
-model.save("checkpoints/aux_ppo")
-env.close()
+# stage 2: PPO finetune w/ auxiliary BC updates
+run_ppo(model, env, model_name="aux_ppo")

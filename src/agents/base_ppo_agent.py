@@ -8,33 +8,46 @@ from celeste_rl.env import CelesteRoomEnv
 from celeste_rl.reward import RewardConfig
 from celeste_rl.training.policy import CelestePolicy, policy_kwargs
 
-http_bridge = CelesteBridge(
-    tas_path=Path("data/tas/training.tas"),
-    client=DebugRcClient(port=32270),
-)
-bridge = LockstepBridge(http_bridge)
+# create env and model
+def create_env(model_class=PPO, model_name="base_ppo"):
+    # environment
+    http_bridge = CelesteBridge(
+        tas_path=Path("data/tas/training.tas"),
+        client=DebugRcClient(port=32270),
+    )
+    bridge = LockstepBridge(http_bridge)
+    env = CelesteRoomEnv(
+        bridge=bridge,
+        reward_config=RewardConfig(version="rew-v2"),
+    )
 
-env = CelesteRoomEnv(
-    bridge=bridge,
-    reward_config=RewardConfig(version="rew-v2"),
-)
+    # agent creation and training
+    model = model_class(
+        CelestePolicy,
+        env,
+        policy_kwargs=policy_kwargs(),
+        n_steps=1024,
+        batch_size=256,
+        n_epochs=4,
+        learning_rate=3e-4,
+        gamma=1.0,
+        gae_lambda=0.95,
+        clip_range=0.2,
+        ent_coef=0.01,
+        verbose=1,
+        tensorboard_log=f"./logs/{model_name}/",
+    )
 
-model = PPO(
-    CelestePolicy,
-    env,
-    policy_kwargs=policy_kwargs(),
-    n_steps=1024,
-    batch_size=256,
-    n_epochs=4,
-    learning_rate=3e-4,
-    gamma=1.0,
-    gae_lambda=0.95,
-    clip_range=0.2,
-    ent_coef=0.01,
-    verbose=1,
-    tensorboard_log="./logs/simple_ppo/",
-)
-model.learn(total_timesteps=100_000, callback=MetricsCallback(save_freq=10_000, csv_path="logs/base_ppo_metrics.csv"))
+    return model, env
 
-model.save("checkpoints/simple_ppo")
-env.close()
+# train ppo agent
+def run_ppo(model, env, model_name="base_ppo"):
+    model.learn(total_timesteps=100_000, callback=MetricsCallback(save_freq=5_000, csv_path=f"logs/{model_name}_metrics.csv"))
+
+    model.save(f"checkpoints/{model_name}")
+    env.close()
+
+# baseline ppo run
+if __name__ == "__main__":
+    model, env = create_env(PPO, model_name="base_ppo")
+    run_ppo(model, env, model_name="base_ppo")
