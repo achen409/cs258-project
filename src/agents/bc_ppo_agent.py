@@ -40,11 +40,11 @@ model = PPO(
     tensorboard_log="./logs/bc_ppo/",
 )
 
-# Stage 1: Behavior cloning
-behavior_clone(model, dataset_path, path="logs/bc_pretrain(1).csv")
-model.save("checkpoints/bc_pretrained")
+# stage 1: Behavior cloning
+behavior_clone(model, dataset_path, path="logs/bc_pretrain(1).csv", record=True)
+model.save("checkpoints/bc_pretrained(1)")
 
-# Stage 2: PPO fine-tuning
+# stage 2: PPO fine-tuning
 model.learn(
     total_timesteps=100_000,
     callback=MetricsCallback(save_freq=10_000, csv_path="logs/bc_ppo_metrics.csv"),

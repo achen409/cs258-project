@@ -1,31 +1,31 @@
 import numpy as np
-import torch as th
+import torch
 import torch.nn.functional as F
 
 import csv
 
 OBS_KEYS = ("player", "actions", "history_valid", "grid", "context")
 
-def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", debug=True):
+def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", record=False, debug=True):
     with np.load(dataset_path) as data:
         observations = {
-            key: th.as_tensor(data[f"obs_{key}"], device=model.device)
+            key: torch.as_tensor(data[f"obs_{key}"], device=model.device)
             for key in OBS_KEYS
         }
-        targets = th.as_tensor(
-            data["actions"], dtype=th.float32, device=model.device
+        targets = torch.as_tensor(
+            data["actions"], dtype=torch.float32, device=model.device
         )
 
     policy = model.policy
     policy.set_training_mode(True)
-    optimizer = th.optim.Adam(policy.parameters(), lr=lr)
+    optimizer = torch.optim.Adam(policy.parameters(), lr=lr)
 
     count = targets.shape[0]
 
     history = []
 
     for epoch in range(epochs):
-        order = th.randperm(count, device=model.device)
+        order = torch.randperm(count, device=model.device)
         losses = []
 
         for start in range(0, count, batch_size):
@@ -44,12 +44,14 @@ def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path
             print(f"BC epoch {epoch}: loss={np.mean(losses):.5f}")
 
         # store epoch and losses in csv file
-        history.append((epoch, np.mean(losses)))
+        if record:
+            history.append((epoch, np.mean(losses)))
 
     # write losses to csv
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(["epoch", "loss"])
-        writer.writerows(history)
+    if record:
+        with open(path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            writer.writerow(["epoch", "loss"])
+            writer.writerows(history)
 
     policy.set_training_mode(False)
