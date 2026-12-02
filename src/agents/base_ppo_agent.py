@@ -1,5 +1,3 @@
-# src/agents/ppo_agent_run.py
-
 from stable_baselines3 import PPO
 from src.utils.ppo_callback import MetricsCallback
 from pathlib import Path
@@ -15,9 +13,6 @@ http_bridge = CelesteBridge(
     client=DebugRcClient(port=32270),
 )
 bridge = LockstepBridge(http_bridge)
-# bridge = CelesteBridge(
-#     tas_path=Path("C:/Users/chenk/OneDrive/Desktop/Programs/cs258/cs258-project/data/tas/training.tas"),
-# )
 
 env = CelesteRoomEnv(
     bridge=bridge,
@@ -39,7 +34,7 @@ model = PPO(
     verbose=1,
     tensorboard_log="./logs/simple_ppo/",
 )
-model.learn(total_timesteps=100_000, callback=MetricsCallback(save_freq=10_000))
+model.learn(total_timesteps=100_000, callback=MetricsCallback(save_freq=10_000, csv_path="logs/base_ppo_metrics.csv"))
 
 model.save("checkpoints/simple_ppo")
 env.close()

@@ -1,0 +1,39 @@
+{
+  "files_sha256": {
+    "Celeste.Mod.mm.dll": "943c73c440ca23df81750a4725e6142ddccbf319b357e4eb032235d3f3db621c",
+    "Celeste.dll": "99dd3e9baba35d3bbd75f2184ff72cc9ee7602a561b5e2b7516aead37020b42f",
+    "Celeste.exe": "4931f08a274e795d1647aec7dba50999048b622eb3e1872decfbf3538deeca68",
+    "FNA.dll": "0932d91f2843166d9a421b72fe91f452eebb05e06a0668b8c27f2bd108307105",
+    "MMHOOK_Celeste.dll": "bc77a750f7e047269e49a0bdcf3ae872eb803686f148e2de12bf7b3e29a77e5e",
+    "Mods/CelesteRLLockstep/CelesteRLLockstep.dll": "be53a8c3d08260cd1d7f5a34543053545c5472fd751a95d1186193835421cd10",
+    "Mods/CelesteTAS.zip": "06a5a6e0c4f35bb6255c20ff8edb0f77c50fd5fa5cf18a1cddbf40cd1919033a",
+    "Mods/SpeedrunTool.zip": "28a618e5ee6a04adc9571c16d789180c8758abe3eb7eae2ee669400eb890fddd"
+  },
+  "mod_versions": {
+    "CelesteRLLockstep": "0.1.0",
+    "CelesteTAS": "3.47.1",
+    "SpeedrunTool": "3.29.2"
+  },
+  "python": {
+    "gymnasium": "1.3.0",
+    "numpy": "2.5.3",
+    "stable-baselines3": "2.9.0",
+    "torch": "2.14.0+cu130",
+    "version": "3.12.13"
+  },
+  "running": {
+    "celeste": "1.4.0.0-fna",
+    "dotnet_runtime": "8.0.15",
+    "everest": "6696-azure-254c5-stable"
+  },
+  "schema": {
+    "act": "act-v1",
+    "fingerprint": "b710a27fa4f1d96f",
+    "obs": "obs-v1",
+    "reward": [
+      "rew-v1",
+      "rew-v2"
+    ]
+  },
+  "tas_prefix_sha256": "0f672ddc7bcb462ae85a6ab5d0c94e9de9360b31910ed3e030d68111743674c1"
+}

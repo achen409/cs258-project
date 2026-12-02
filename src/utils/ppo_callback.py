@@ -4,7 +4,7 @@ from pathlib import Path
 from stable_baselines3.common.callbacks import BaseCallback
 
 class MetricsCallback(BaseCallback):
-    def __init__(self, save_freq=10_000, csv_path="logs/base_ppo_metrics.csv"):
+    def __init__(self, save_freq=10_000, csv_path="logs/metrics.csv"):
         super().__init__()
         self.save_freq = save_freq
         self.csv_path = Path(csv_path)
