@@ -1,46 +1,101 @@
+import glob
 import pandas as pd
 import matplotlib.pyplot as plt
 
 # read data
-base_ppo_df = pd.read_csv("logs/base_ppo_metrics.csv")
-bc_ppo_df = pd.read_csv("logs/bc_ppo_metrics.csv")
-aux_ppo_df = pd.read_csv("logs/aux_ppo_metrics.csv")
+def load_runs(pattern: str, x_col: str, y_col: str) -> pd.DataFrame:
+    files = sorted(glob.glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"No CSV files matched pattern: {pattern}")
+
+    combined = pd.concat((pd.read_csv(f) for f in files), ignore_index=True)
+
+    stats = (
+        combined.groupby(x_col)[y_col]
+        .agg(["mean", "std", "count"])
+        .reset_index()
+    )
+    stats["std"] = stats["std"].fillna(0)
+    stats["sem"] = stats["std"] / (stats["count"] ** 0.5)
+    return stats
+
+# plot based on metric
+def plot_metric(
+    series: dict[str, tuple[str, str]],
+    x_col: str,
+    y_col: str,
+    xlabel: str,
+    ylabel: str,
+    title: str,
+    output_path: str,
+    err_col: str = "sem",  # use "sem" for standard error
+):
+    plt.clf()
+    for label, pattern in series.items():
+        stats = load_runs(pattern, x_col=x_col, y_col=y_col)
+        x = stats[x_col]
+        mean = stats["mean"]
+        err = stats[err_col]
+
+        line, = plt.plot(x, mean, label=label)
+        plt.fill_between(
+            x,
+            mean - err,
+            mean + err,
+            color=line.get_color(),
+            alpha=0.2,
+        )
+
+    plt.xlabel(xlabel)
+    plt.ylabel(ylabel)
+    plt.title(title)
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig(output_path, dpi=150)
+
+
+agents = {
+    "Baseline PPO": "logs/base_ppo(*)_metrics.csv",
+    "BC + PPO": "logs/bc_ppo(*)_metrics.csv",
+    "PPO w/ auxiliary loss": "logs/aux_ppo(*)_metrics.csv",
+}
 
 # plots
 # reward
-plt.clf()
-plt.plot(base_ppo_df["timesteps"], base_ppo_df["mean_episode_reward"], label="Baseline PPO")
-plt.plot(bc_ppo_df["timesteps"], bc_ppo_df["mean_episode_reward"], label="BC + PPO")
-plt.plot(aux_ppo_df["timesteps"], aux_ppo_df["mean_episode_reward"], label="PPO w/auxiliary loss")
-plt.xlabel("Timesteps")
-plt.ylabel("Mean Episode Reward")
-plt.title("PPO Training Performance")
-plt.grid(alpha=0.3)
-plt.legend()
-plt.savefig("plots/rewards_plot.png")
-
+plot_metric(
+    series=agents,
+    x_col="timesteps",
+    y_col="mean_episode_reward",
+    xlabel="Timesteps",
+    ylabel="Mean Episode Reward",
+    title="Training Performance",
+    output_path="plots/rewards_plot.png"
+)
 # episode length
-plt.clf()
-plt.plot(base_ppo_df["timesteps"], base_ppo_df["mean_episode_length"], label="Baseline PPO")
-plt.plot(bc_ppo_df["timesteps"], bc_ppo_df["mean_episode_length"], label="BC + PPO")
-plt.plot(aux_ppo_df["timesteps"], aux_ppo_df["mean_episode_length"], label="PPO w/auxiliary loss")
-plt.xlabel("Timesteps")
-plt.ylabel("Mean Episode Length")
-plt.title("PPO Episode Length")
-plt.grid(alpha=0.3)
-plt.legend()
-plt.savefig("plots/episode_length_plot.png")
+plot_metric(
+    series=agents,
+    x_col="timesteps",
+    y_col="mean_episode_length",
+    xlabel="Timesteps",
+    ylabel="Mean Episode Length",
+    title="Episode Length",
+    output_path="plots/episode_length_plot.png",
+)
 
 # BC loss
-bc_pretrain_df1 = pd.read_csv("logs/bc_pretrain(1).csv")
-bc_pretrain_df2 = pd.read_csv("logs/bc_pretrain(2).csv")
+bc_runs = {
+    "BC + PPO": "logs/bc_pretrain(1-*).csv",
+    "BC + PPO (Aux Loss)": "logs/bc_pretrain(2-*).csv",
+}
+plot_metric(
+    series=bc_runs,
+    x_col="epoch",
+    y_col="loss",
+    xlabel="Epochs",
+    ylabel="Loss",
+    title="Behavior Cloning Loss",
+    output_path="plots/bc_loss_plot.png",
+)
 
-plt.clf()
-plt.plot(bc_pretrain_df1["epoch"], bc_pretrain_df1["loss"], label="BC + PPO")
-plt.plot(bc_pretrain_df2["epoch"], bc_pretrain_df2["loss"], label="BC + PPO (Aux Loss)")
-plt.xlabel("Epochs")
-plt.ylabel("Loss")
-plt.title("Behavior Cloning Loss")
-plt.grid(alpha=0.3)
-plt.legend()
-plt.savefig("plots/bc_loss_plot.png")
+print("Finished Plotting")

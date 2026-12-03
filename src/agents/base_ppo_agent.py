@@ -43,7 +43,7 @@ class BasePPOAgent():
 
     # train ppo agent
     def train_ppo(self, model, env, model_name="base_ppo"):
-        model.learn(total_timesteps=5_000, callback=MetricsCallback(save_freq=5_000, csv_path=f"logs/{model_name}_metrics.csv"))
+        model.learn(total_timesteps=10_000, callback=MetricsCallback(save_freq=5_000, csv_path=f"logs/{model_name}_metrics.csv"))
 
         model.save(f"checkpoints/{model_name}")
         env.close()
