@@ -61,7 +61,7 @@ agents = {
     "PPO w/ auxiliary loss": "logs/aux_ppo(*)_metrics.csv",
     "Baseline DQN": "logs/base_dqn(*)_metrics.csv",
     "BC + DQN": "logs/bc_dqn(*)_metrics.csv",
-    # "DQN w/ auxiliary loss": "logs/aux_dqn(*)_metrics.csv"
+    "DQN w/ auxiliary loss": "logs/aux_dqn(*)_metrics.csv"
 }
 
 # plots
@@ -91,7 +91,7 @@ bc_runs = {
     "BC + PPO": "logs/bc_pretrain(1-*).csv",
     "BC + PPO (Aux Loss)": "logs/bc_pretrain(2-*).csv",
     "BC + DQN": "logs/bc_pretrain(3-*).csv",
-    # "BC + DQN (Aux Loss)": "logs/bc_pretrain(4-*).csv"
+    "BC + DQN (Aux Loss)": "logs/bc_pretrain(4-*).csv"
 }
 plot_metric(
     series=bc_runs,
