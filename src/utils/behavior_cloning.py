@@ -6,7 +6,7 @@ import csv
 
 OBS_KEYS = ("player", "actions", "history_valid", "grid", "context")
 
-def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", record=False, debug=True):
+def behavior_clone_ppo(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", record=False, debug=True):
     with np.load(dataset_path) as data:
         observations = {
             key: torch.as_tensor(data[f"obs_{key}"], device=model.device)
@@ -55,3 +55,6 @@ def behavior_clone(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path
             writer.writerows(history)
 
     policy.set_training_mode(False)
+
+def behavior_clone_dqn(model, dataset_path, epochs=400, batch_size=64, lr=1e-3, path="logs/bc.csv", record=False, debug=True):
+    pass
