@@ -11,7 +11,7 @@ class BCDQNAgent(BaseDQNAgent):
 
         # stage 1: behavior clone
         dataset_path = Path("runs/route-fit/20261201-233110/dataset.npz")
-        behavior_clone_dqn(model, dataset_path, path=f"logs/bc_pretrain(3-{n}).csv", debug=True, record=True)
+        behavior_clone_dqn(model, dataset_path, env.actions, path=f"logs/bc_pretrain(3-{n}).csv", debug=True, record=True)
         model.save(f"checkpoints/bc_pretrained(3-{n})")
 
         # stage 2: finetuning with DQN
