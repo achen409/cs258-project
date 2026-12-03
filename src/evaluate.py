@@ -7,6 +7,8 @@ from celeste_rl.reward import RewardConfig
 from stable_baselines3 import PPO, DQN
 from src.agents.base_dqn_agent import DiscreteCelesteActions
 
+import argparse
+
 def evaluate_ppo(checkpoint_path:str=None):
     if checkpoint_path is None:
         return
@@ -68,6 +70,29 @@ def evaluate_dqn(checkpoint_path:str=None):
 
 
 if __name__ == "__main__":
-    # TODO: argument parser
-    # evaluate_ppo("checkpoints/aux_ppo(3)")
-    evaluate_dqn("checkpoints/bc_dqn(2)")
+    # argument parser
+    parser = argparse.ArgumentParser(description="Run specified agents")
+    # path examples
+    # checkpoints/aux_ppo(3)
+    # checkpoints/bc_dqn(2)
+    parser.add_argument(
+        "--path",
+        type=str,
+        default=None,
+        help="Path of checkpoint file",
+    )
+    parser.add_argument(
+        "--algo",
+        type=str,
+        required=True,
+        choices=["ppo", "dqn"],
+        help="Algorithm type to evaluate: 'ppo' or 'dqn'",
+    )
+
+    args = parser.parse_args()
+
+    # evaluation time
+    if args.algo == "ppo":
+        evaluate_ppo(args.path)
+    elif args.algo == "dqn":
+        evaluate_dqn(args.path)
