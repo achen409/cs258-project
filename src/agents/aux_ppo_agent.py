@@ -6,7 +6,7 @@ import torch.nn.functional as F
 
 from stable_baselines3 import PPO
 from src.utils.behavior_cloning import behavior_clone
-from src.agents.base_ppo_agent import create_env, run_ppo
+from src.agents.base_ppo_agent import BasePPOAgent
 from pathlib import Path
 
 OBS_KEYS = ("player", "actions", "history_valid", "grid", "context")
@@ -54,16 +54,19 @@ class AuxPPO(PPO):
         self.policy.set_training_mode(False)
         self.logger.record("train/aux_bc_loss", np.mean(losses))
 
-# ============================ running the agent ========================================
-# stage 0: model and env init
-model, env = create_env(AuxPPO, model_name="aux_ppo")
+# ============================ the agent ========================================
+class AuxPPOAgent(BasePPOAgent):
+    def run(self, n=None):
+        # stage 0: model and env init
+        model_name = f"aux_ppo({n})" if n is not None else "aux_ppo"
+        model, env = self.create_env(AuxPPO, model_name=model_name)
 
-# stage 1: load demos + BC pretrain
-dataset_path = Path("runs/route-fit/20261201-233110/dataset.npz")
-model.load_demonstrations(dataset_path, bc_coef=0.05, updates=4)
+        # stage 1: load demos + BC pretrain
+        dataset_path = Path("runs/route-fit/20261201-233110/dataset.npz")
+        model.load_demonstrations(dataset_path, bc_coef=0.05, updates=4)
 
-behavior_clone(model, dataset_path, path="logs/bc_pretrain(2).csv", record=True)
-model.save("checkpoints/bc_pretrained(2)")
+        behavior_clone(model, dataset_path, path=f"logs/bc_pretrain(2-{n}).csv", debug=True, record=True)
+        model.save(f"checkpoints/bc_pretrained(2-{n})")
 
-# stage 2: PPO finetune w/ auxiliary BC updates
-run_ppo(model, env, model_name="aux_ppo")
+        # stage 2: PPO finetune w/ auxiliary BC updates
+        self.train_ppo(model, env, model_name=model_name)
