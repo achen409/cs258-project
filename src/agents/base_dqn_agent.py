@@ -68,13 +68,13 @@ class BaseDQNAgent():
 
         return model, env
 
-    def train_dqn(self, model, env, model_name="base_dqn"):
-        model.learn(total_timesteps=10_000, callback=MetricsCallback(save_freq=5_000, csv_path=f"logs/{model_name}_metrics.csv"))
+    def train_dqn(self, model, env, total_timesteps, save_freq, model_name="base_dqn"):
+        model.learn(total_timesteps=total_timesteps, callback=MetricsCallback(save_freq=save_freq, csv_path=f"logs/{model_name}_metrics.csv"))
 
         model.save(f"checkpoints/{model_name}")
         env.close()
 
-    def run(self, n=None):
+    def run(self, total_timesteps, save_freq, n=None):
         model_name = f"base_dqn({n})" if n is not None else "base_dqn"
         model, env = self.create_env(DQN, model_name=model_name)
-        self.train_dqn(model, env, model_name=model_name)
+        self.train_dqn(model, env, total_timesteps, save_freq, model_name=model_name)

@@ -42,14 +42,14 @@ class BasePPOAgent():
         return model, env
 
     # train ppo agent
-    def train_ppo(self, model, env, model_name="base_ppo"):
-        model.learn(total_timesteps=10_000, callback=MetricsCallback(save_freq=5_000, csv_path=f"logs/{model_name}_metrics.csv"))
+    def train_ppo(self, model, env, total_timesteps, save_freq, model_name="base_ppo"):
+        model.learn(total_timesteps=total_timesteps, callback=MetricsCallback(save_freq=save_freq, csv_path=f"logs/{model_name}_metrics.csv"))
 
         model.save(f"checkpoints/{model_name}")
         env.close()
 
     # baseline ppo run
-    def run(self, n=None):
+    def run(self, total_timesteps, save, n=None):
         model_name = f"base_ppo({n})" if n is not None else "base_ppo"
         model, env = self.create_env(PPO, model_name=model_name)
-        self.train_ppo(model, env, model_name=model_name)
+        self.train_ppo(model, env, total_timesteps, save, model_name=model_name)

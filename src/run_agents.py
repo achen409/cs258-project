@@ -31,6 +31,18 @@ parser.add_argument(
     default=3,
     help="Number of runs per agent",
 )
+parser.add_argument(
+    "--timesteps",
+    type=int,
+    default=10_000,
+    help="Timesteps for each run",
+)
+parser.add_argument(
+    "--save-freq",
+    type=int,
+    default=5_000,
+    help="How often (in timesteps) performance is recorded",
+)
 
 args = parser.parse_args()
 
@@ -39,4 +51,4 @@ for agent_name in args.agents:
     agent_class = AGENTS[agent_name]()
     print(f"Running {agent_name}")
     for i in range(1, args.runs + 1):
-        agent_class.run(i)
+        agent_class.run(args.timesteps, args.save_freq, n=i)
