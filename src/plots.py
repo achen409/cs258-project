@@ -59,6 +59,7 @@ agents = {
     "Baseline PPO": "logs/base_ppo(*)_metrics.csv",
     "BC + PPO": "logs/bc_ppo(*)_metrics.csv",
     "PPO w/ auxiliary loss": "logs/aux_ppo(*)_metrics.csv",
+    "Baseline DQN": "logs/base_dqn(*)_metrics.csv"
 }
 
 # plots
