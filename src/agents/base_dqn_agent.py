@@ -4,7 +4,7 @@ import numpy as np
 
 import gymnasium as gym
 from stable_baselines3 import DQN
-from src.utils.ppo_callback import MetricsCallback
+from src.utils.callback import MetricsCallback
 
 from celeste_rl.bridge import CelesteBridge, DebugRcClient
 from celeste_rl.lockstep import LockstepBridge

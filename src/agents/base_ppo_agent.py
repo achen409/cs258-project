@@ -1,5 +1,5 @@
 from stable_baselines3 import PPO
-from src.utils.ppo_callback import MetricsCallback
+from src.utils.callback import MetricsCallback
 from pathlib import Path
 
 from celeste_rl.bridge import CelesteBridge, DebugRcClient
