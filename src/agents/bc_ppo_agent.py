@@ -4,7 +4,7 @@ from src.agents.base_ppo_agent import BasePPOAgent
 from pathlib import Path
 
 class BCPPOAgent(BasePPOAgent):
-    def run(self, n=None):
+    def run(self, total_timesteps, save_freq, n=None):
         # stage 0: Create env
         model_name = f"bc_ppo({n})" if n is not None else "bc_ppo"
         model, env = self.create_env(PPO, model_name=model_name)
@@ -15,4 +15,4 @@ class BCPPOAgent(BasePPOAgent):
         model.save(f"checkpoints/bc_pretrained(1-{n})")
 
         # stage 2: PPO fine-tuning
-        self.train_ppo(model, env, model_name=model_name)
+        self.train_ppo(model, env, total_timesteps, save_freq, model_name=model_name)

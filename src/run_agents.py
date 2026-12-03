@@ -4,6 +4,8 @@ from src.agents.bc_ppo_agent import BCPPOAgent
 from src.agents.aux_ppo_agent import AuxPPOAgent
 # DQN agents
 from src.agents.base_dqn_agent import BaseDQNAgent
+from src.agents.bc_dqn_agent import BCDQNAgent
+from src.agents.aux_dqn_agent import AuxDQNAgent
 
 import argparse
 
@@ -13,8 +15,8 @@ AGENTS = {
     "bc_ppo": BCPPOAgent,
     "aux_ppo": AuxPPOAgent,
     "base_dqn": BaseDQNAgent,
-    "bc_dqn": object,
-    "aux_dqn": object
+    "bc_dqn": BCDQNAgent,
+    "aux_dqn": AuxDQNAgent
 }
 
 parser = argparse.ArgumentParser(description="Run specified agents")

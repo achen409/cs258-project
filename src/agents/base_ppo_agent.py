@@ -49,7 +49,7 @@ class BasePPOAgent():
         env.close()
 
     # baseline ppo run
-    def run(self, total_timesteps, save, n=None):
+    def run(self, total_timesteps, save_freq, n=None):
         model_name = f"base_ppo({n})" if n is not None else "base_ppo"
         model, env = self.create_env(PPO, model_name=model_name)
-        self.train_ppo(model, env, total_timesteps, save, model_name=model_name)
+        self.train_ppo(model, env, total_timesteps, save_freq, model_name=model_name)

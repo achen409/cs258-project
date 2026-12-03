@@ -56,7 +56,7 @@ class AuxPPO(PPO):
 
 # ============================ the agent ========================================
 class AuxPPOAgent(BasePPOAgent):
-    def run(self, n=None):
+    def run(self, total_timesteps, save_freq, n=None):
         # stage 0: model and env init
         model_name = f"aux_ppo({n})" if n is not None else "aux_ppo"
         model, env = self.create_env(AuxPPO, model_name=model_name)
@@ -69,4 +69,4 @@ class AuxPPOAgent(BasePPOAgent):
         model.save(f"checkpoints/bc_pretrained(2-{n})")
 
         # stage 2: PPO finetune w/ auxiliary BC updates
-        self.train_ppo(model, env, model_name=model_name)
+        self.train_ppo(model, env, total_timesteps, save_freq, model_name=model_name)
