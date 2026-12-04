@@ -65,25 +65,75 @@ agents = {
 }
 
 # plots
-# reward
+# reward over timesteps
 plot_metric(
     series=agents,
     x_col="timesteps",
     y_col="mean_episode_reward",
     xlabel="Timesteps",
     ylabel="Mean Episode Reward",
-    title="Training Performance",
-    output_path="plots/rewards_plot.png"
+    title="Training Performance across Timesteps",
+    output_path="plots/step_rewards_plot.png"
 )
-# episode length
+# episode length over timesteps
 plot_metric(
     series=agents,
     x_col="timesteps",
     y_col="mean_episode_length",
     xlabel="Timesteps",
     ylabel="Mean Episode Length",
-    title="Episode Length",
-    output_path="plots/episode_length_plot.png",
+    title="Episode Length across Timesteps",
+    output_path="plots/step_episode_length_plot.png",
+)
+# success rate over timesteps
+plot_metric(
+    series=agents,
+    x_col="timesteps",
+    y_col="success_rate",
+    xlabel="Timesteps",
+    ylabel="Success Rate",
+    title="Success Rate across Timesteps",
+    output_path="plots/step_success_rate_plot.png"
+)
+# time(s) over timesteps
+plot_metric(
+    series=agents,
+    x_col="timesteps",
+    y_col="time_elapsed",
+    xlabel="Timesteps",
+    ylabel="Time Elapsed (s)",
+    title="Time (s) across Timesteps",
+    output_path="plots/step_time_plot.png"
+)
+# reward over time
+plot_metric(
+    series=agents,
+    x_col="time_elapsed",
+    y_col="mean_episode_reward",
+    xlabel="Time (s)",
+    ylabel="Mean Episode Reward",
+    title="Training Performance over Time (s)",
+    output_path="plots/time_rewards_plot.png"
+)
+# episode length over time
+plot_metric(
+    series=agents,
+    x_col="time_elapsed",
+    y_col="mean_episode_length",
+    xlabel="Time (s)",
+    ylabel="Mean Episode Length",
+    title="Episode Length over Time (s)",
+    output_path="plots/time_episode_length_plot.png",
+)
+# success rate over time
+plot_metric(
+    series=agents,
+    x_col="time_elapsed",
+    y_col="success_rate",
+    xlabel="Time (s)",
+    ylabel="Success Rate",
+    title="Success Rate over Time (s)",
+    output_path="plots/time_success_rate_plot.png"
 )
 
 # BC loss
