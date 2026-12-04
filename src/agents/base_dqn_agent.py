@@ -4,6 +4,7 @@ import numpy as np
 
 import gymnasium as gym
 from stable_baselines3 import DQN
+from stable_baselines3.common.monitor import Monitor
 from src.utils.callback import MetricsCallback
 
 from celeste_rl.bridge import CelesteBridge, DebugRcClient
@@ -41,9 +42,13 @@ class BaseDQNAgent():
             client=DebugRcClient(port=32270),
         )
         bridge = LockstepBridge(http_bridge)
-        base_env = CelesteRoomEnv(
-            bridge=bridge,
-            reward_config=RewardConfig(version="rew-v2"),
+        
+        base_env = Monitor(
+            CelesteRoomEnv(
+                bridge=bridge,
+                reward_config=RewardConfig(version="rew-v2"),
+            ),
+            info_keywords=("is_success",),
         )
         env = DiscreteCelesteActions(base_env)
 

@@ -288,6 +288,7 @@ class CelesteRoomEnv(gym.Env):
                                          player["dashes"]))
         info = self._info(ending=ending, events=observation.events, reward_components=components,
                           applied_action=applied, frame=observation.tas_frame, potential=value, player=player)
+        info["is_success"] = ending == SUCCESS
         return obs, float(sum(components.values())), terminated, False, info
 
     def _start_potential(self, state: dict | None) -> float:

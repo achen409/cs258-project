@@ -1,4 +1,5 @@
 from stable_baselines3 import PPO
+from stable_baselines3.common.monitor import Monitor
 from src.utils.callback import MetricsCallback
 from pathlib import Path
 
@@ -17,9 +18,12 @@ class BasePPOAgent():
             client=DebugRcClient(port=32270),
         )
         bridge = LockstepBridge(http_bridge)
-        env = CelesteRoomEnv(
-            bridge=bridge,
-            reward_config=RewardConfig(version="rew-v2"),
+        env = Monitor(
+            CelesteRoomEnv(
+                bridge=bridge,
+                reward_config=RewardConfig(version="rew-v2"),
+            ),
+            info_keywords=("is_success",),
         )
 
         # agent creation and training
