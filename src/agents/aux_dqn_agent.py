@@ -41,12 +41,13 @@ class AuxDQN(DQN):
         self.demo_updates = updates
         self.bc_coef = bc_coef
 
-    def train(self):
+    def train(self, gradient_steps: int, batch_size: int = 100):
         # normal training
-        super().train()
+        super().train(gradient_steps=gradient_steps, batch_size=batch_size)
 
         # aux bc updates
         self.policy.set_training_mode(True)
+        self._update_learning_rate(self.policy.optimizer)
         losses = []
 
         for _ in range(self.demo_updates):

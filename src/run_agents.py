@@ -36,7 +36,7 @@ parser.add_argument(
 parser.add_argument(
     "--timesteps",
     type=int,
-    default=10_000,
+    default=1_000_000,
     help="Timesteps for each run",
 )
 parser.add_argument(
