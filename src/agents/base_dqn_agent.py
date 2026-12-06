@@ -20,12 +20,21 @@ class DiscreteCelesteActions(gym.ActionWrapper):
         enabled = [i for i, name in enumerate(ACTION_INPUTS) if name not in MENU_INPUTS]
 
         max_inputs = 3 # max amount of simulatenous inputs (3 or 4)
-
         n = len(ACTION_INPUTS)
         self.actions = [np.zeros(n, dtype=np.int8)]
 
+        invalid_pairs = {
+            (0,1), (2,3), (16,17), (18,19), (20,21), (22,23), (4,5), (6,7), (8,9), (10,11)
+        }
+        disabled_keys = [12, 13, 14, 15]
+
         for k in range(1, max_inputs+1):
             for combo in combinations(enabled, k):
+                if any((a in combo and b in combo) or
+                       (a in disabled_keys or b in disabled_keys)
+                       for a, b in invalid_pairs):
+                    continue
+
                 action = np.zeros(n, dtype=np.int8)
                 action[list(combo)] = 1
                 self.actions.append(action)
@@ -34,6 +43,27 @@ class DiscreteCelesteActions(gym.ActionWrapper):
 
     def action(self, action):
         return self.actions[int(action)].copy()
+
+class ActionRepeat(gym.Wrapper):
+    def __init__(self, env, repeat=1):
+        super().__init__(env)
+        self.repeat = repeat
+
+    @property
+    def actions(self):
+        return self.env.actions
+    
+    def step(self, action):
+        total_reward = 0.0
+
+        for _ in range(self.repeat):
+            obs, reward, terminated, truncated, info = self.env.step(action)
+            total_reward += reward
+
+            if terminated or truncated:
+                break
+
+        return obs, total_reward, terminated, truncated, info
 
 class BaseDQNAgent():
     def create_env(self, model_class=DQN, model_name="base_dqn"):
@@ -51,11 +81,12 @@ class BaseDQNAgent():
             info_keywords=("is_success",),
         )
         env = DiscreteCelesteActions(base_env)
+        env = ActionRepeat(env, repeat=1)
 
         model = model_class(
             "MultiInputPolicy",
             env,
-            learning_rate=1e-4,
+            learning_rate=3e-4,
             buffer_size=100_000,
             learning_starts=10_000,
             batch_size=256,

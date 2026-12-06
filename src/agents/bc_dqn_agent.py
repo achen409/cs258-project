@@ -1,6 +1,7 @@
 from stable_baselines3 import DQN
 from src.utils.behavior_cloning import behavior_clone_dqn
 from src.agents.base_dqn_agent import BaseDQNAgent
+from stable_baselines3.common.utils import get_linear_fn
 from pathlib import Path
 
 class BCDQNAgent(BaseDQNAgent):
@@ -15,4 +16,8 @@ class BCDQNAgent(BaseDQNAgent):
         model.save(f"checkpoints/bc_pretrained(3-{n})")
 
         # stage 2: finetuning with DQN
+        model.learning_starts = 500
+        model.exploration_rate = 0.10
+        model.exploration_schedule = get_linear_fn(0.10, 0.05, 0.5)
+
         self.train_dqn(model, env, total_timesteps, save_freq, model_name=model_name)
