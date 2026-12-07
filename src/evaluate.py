@@ -43,7 +43,7 @@ def evaluate_dqn(checkpoint_path:str=None):
         return
     
     http_bridge = CelesteBridge(
-        tas_path=Path("data/tas/evaluation.tas"),
+        tas_path=Path("data/tas/training.tas"),
         client=DebugRcClient(port=32270),
     )
     bridge = LockstepBridge(http_bridge)

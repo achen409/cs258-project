@@ -27,6 +27,7 @@ class DiscreteCelesteActions(gym.ActionWrapper):
             (0,1), (2,3), (16,17), (18,19), (20,21), (22,23), (4,5), (6,7), (8,9), (10,11)
         }
         disabled_keys = [12, 13, 14, 15]
+        # disabled_keys.extend([0, 3, 16, 19])
 
         for k in range(1, max_inputs+1):
             for combo in combinations(enabled, k):
@@ -81,7 +82,6 @@ class BaseDQNAgent():
             info_keywords=("is_success",),
         )
         env = DiscreteCelesteActions(base_env)
-        env = ActionRepeat(env, repeat=1)
 
         model = model_class(
             "MultiInputPolicy",
