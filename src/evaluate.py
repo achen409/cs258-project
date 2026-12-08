@@ -3,11 +3,14 @@ from celeste_rl.bridge import CelesteBridge, DebugRcClient
 from celeste_rl.lockstep import LockstepBridge
 from celeste_rl.env import CelesteRoomEnv
 from celeste_rl.reward import RewardConfig
+from celeste_rl.schema import ACTION_INPUTS
+from celeste_rl.actions import to_line
+from celeste_rl.actions import disabled_mask, apply_disabled
 
 from stable_baselines3 import PPO, DQN
 from src.agents.base_dqn_agent import DiscreteCelesteActions
 
-import time
+import numpy as np
 import argparse
 
 def evaluate_ppo(checkpoint_path:str=None):
@@ -15,7 +18,7 @@ def evaluate_ppo(checkpoint_path:str=None):
         return
     
     http_bridge = CelesteBridge(
-        tas_path=Path("data/tas/evaluation.tas"),
+        tas_path=Path("data/tas/training.tas"),
         client=DebugRcClient(port=32270),
     )
     bridge = LockstepBridge(http_bridge)
@@ -25,23 +28,14 @@ def evaluate_ppo(checkpoint_path:str=None):
     )
 
     model = PPO.load(checkpoint_path, env=env)
-
     obs, info = env.reset()
 
-    frame_duration = 1 / 15
-    next_frame = time.perf_counter()
+    trajectory = []
 
     while True:
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = env.step(action)
-
-        next_frame += frame_duration
-        remaining = next_frame - time.perf_counter()
-
-        if remaining > 0:
-            time.sleep(remaining)
-        else:
-            next_frame = time.perf_counter()
+        trajectory.append(action)
 
         if terminated or truncated:
             print(f"Episode ending: {info.get("ending")}")
@@ -49,6 +43,8 @@ def evaluate_ppo(checkpoint_path:str=None):
             break
 
     env.close()
+
+    return trajectory
 
 def evaluate_dqn(checkpoint_path:str=None):
     if checkpoint_path is None:
@@ -69,9 +65,12 @@ def evaluate_dqn(checkpoint_path:str=None):
 
     obs, info = env.reset()
 
+    trajectory = []
+
     while True:
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = env.step(action)
+        trajectory.append(action)
 
         if terminated or truncated:
             print(f"Episode ending: {info.get("ending")}")
@@ -80,6 +79,19 @@ def evaluate_dqn(checkpoint_path:str=None):
 
     env.close()
 
+    return trajectory
+
+def get_tas_file(trajectory, path):
+    mask = disabled_mask(("S", "Q", "N"))
+    tas_lines = [
+        to_line(apply_disabled(action, mask))
+        for action in trajectory
+    ]
+
+    with open(path, "w") as f:
+        f.write("\n".join(tas_lines) + "\n")
+
+    print(f"TAS file generated at {path}")
 
 if __name__ == "__main__":
     # argument parser
@@ -104,7 +116,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # evaluation time
+    trajectory = None
     if args.algo == "ppo":
-        evaluate_ppo(args.path)
+        trajectory = evaluate_ppo(args.path)
     elif args.algo == "dqn":
-        evaluate_dqn(args.path)
+        trajectory = evaluate_dqn(args.path)
+
+    # return tas file
+    get_tas_file(trajectory, "data/tas/evaluation.tas")
