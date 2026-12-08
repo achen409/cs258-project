@@ -7,6 +7,7 @@ from celeste_rl.reward import RewardConfig
 from stable_baselines3 import PPO, DQN
 from src.agents.base_dqn_agent import DiscreteCelesteActions
 
+import time
 import argparse
 
 def evaluate_ppo(checkpoint_path:str=None):
@@ -27,9 +28,20 @@ def evaluate_ppo(checkpoint_path:str=None):
 
     obs, info = env.reset()
 
+    frame_duration = 1 / 15
+    next_frame = time.perf_counter()
+
     while True:
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = env.step(action)
+
+        next_frame += frame_duration
+        remaining = next_frame - time.perf_counter()
+
+        if remaining > 0:
+            time.sleep(remaining)
+        else:
+            next_frame = time.perf_counter()
 
         if terminated or truncated:
             print(f"Episode ending: {info.get("ending")}")
