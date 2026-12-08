@@ -70,7 +70,8 @@ def evaluate_dqn(checkpoint_path:str=None):
     while True:
         action, _ = model.predict(obs, deterministic=True)
         obs, reward, terminated, truncated, info = env.step(action)
-        trajectory.append(action)
+        decoded_action = env.action(action)
+        trajectory.append(decoded_action)
 
         if terminated or truncated:
             print(f"Episode ending: {info.get("ending")}")
